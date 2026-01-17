@@ -1,0 +1,5 @@
+{
+  "name": "HabitFlow Mobile",
+  "description": "A high-performance, mobile-first habit tracker with streaks, numeric goals, and archiving features.",
+  "requestFramePermissions": []
+}
