@@ -5,11 +5,22 @@ import { Activity, Log } from '../types';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Supabase credentials missing in .env');
-}
+// Sin credenciales createClient() lanza al importar, antes de que React monte,
+// y la pagina queda en blanco sin ninguna pista. Exportamos la causa para que
+// index.tsx pueda pintar un mensaje legible.
+export const configError: string | null =
+  !supabaseUrl || !supabaseAnonKey
+    ? `Faltan variables de entorno: ${[
+        !supabaseUrl && 'VITE_SUPABASE_URL',
+        !supabaseAnonKey && 'VITE_SUPABASE_KEY',
+      ]
+        .filter(Boolean)
+        .join(' y ')}.`
+    : null;
 
-export const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '');
+export const supabase = configError
+  ? (null as unknown as ReturnType<typeof createClient>)
+  : createClient(supabaseUrl, supabaseAnonKey);
 
 export const supabaseService = {
   async getUser() {
